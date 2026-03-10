@@ -1,0 +1,429 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Smart Weather Dashboard</title>
+
+<style>
+/* ---------------- Body & Fonts ---------------- */
+body{
+margin:0;
+font-family:Segoe UI,Arial;
+background:linear-gradient(120deg,#60a5fa,#a78bfa);
+height:100vh;
+transition: background 1s ease;
+overflow:hidden;
+}
+
+.app{display:flex;height:100vh;transition:all 0.5s ease;}
+
+/* ---------------- Sidebar ---------------- */
+.sidebar{
+width:250px;
+background:linear-gradient(180deg,#1e3a8a,#4f46e5);
+color:white;
+padding:18px;
+display:flex;
+flex-direction:column;
+}
+
+.sidebar h2{text-align:center;margin-bottom:20px;font-size:24px;}
+
+.menu{
+padding:12px;
+margin-bottom:10px;
+border-radius:10px;
+cursor:pointer;
+font-size:17px;
+background:rgba(255,255,255,0.15);
+transition:0.3s;
+}
+
+.menu:hover{background:rgba(255,255,255,0.3);transform:scale(1.05);}
+
+/* ---------------- Main Content ---------------- */
+.main{
+flex:1;
+padding:18px;
+overflow:auto;
+position:relative;
+}
+
+/* ---------------- Top Search ---------------- */
+.top{display:flex;gap:10px;margin-bottom:15px;}
+
+input{
+flex:1;padding:14px;font-size:16px;
+border-radius:10px;border:none;outline:none;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+button{
+padding:14px 24px;font-size:16px;
+border:none;border-radius:10px;
+background:#22c55e;color:white;cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{background:#16a34a;}
+
+/* ---------------- Panel Cards ---------------- */
+.panel{
+display:none;
+background:rgba(255,255,255,0.85);
+backdrop-filter:blur(10px);
+border-radius:18px;
+padding:20px;
+box-shadow:0 15px 35px rgba(0,0,0,0.2);
+transition:all 0.5s ease;
+}
+
+.panel h3{font-size:24px;color:#4338ca;margin-bottom:15px;}
+
+/* ---------------- Weather Rows ---------------- */
+.weatherRow{
+display:flex;
+gap:10px;
+margin-bottom:8px;
+font-size:17px;
+}
+
+.weatherRow b{width:150px;color:#555;}
+
+/* ---------------- Big Boxes ---------------- */
+.bigBox{
+margin-top:12px;
+padding:12px;
+border-radius:12px;
+background:rgba(238,242,255,0.7);
+backdrop-filter:blur(6px);
+}
+
+/* ---------------- Map ---------------- */
+#mapFrame{
+width:100%;
+height:420px;
+border:0;
+border-radius:14px;
+}
+
+/* ---------------- Time ---------------- */
+.simpleTimeBox{
+display:flex;
+justify-content:center;
+align-items:center;
+height:200px;
+font-size:42px;
+font-weight:bold;
+color:#4f46e5;
+}
+
+/* ---------------- Progress Bar ---------------- */
+.progressBox{margin-top:20px;}
+.bar{
+height:24px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+}
+.fill{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#4f46e5,#22c55e);
+border-radius:20px;
+}
+.bigText{
+font-size:22px;
+font-weight:bold;
+color:#4f46e5;
+margin-top:10px;
+}
+
+/* ---------------- Calendar ---------------- */
+.calendarHeader{
+font-weight:bold;
+color:#4338ca;
+}
+.calendarGrid{
+display:grid;
+grid-template-columns:repeat(7,1fr);
+gap:6px;
+text-align:center;
+font-size:13px;
+}
+.calDay{
+padding:6px 0;
+background:white;
+border-radius:6px;
+cursor:pointer;
+transition:0.3s;
+}
+.calDay:hover{background:#4338ca;color:white;}
+.calHead{
+font-weight:bold;
+color:#555;
+cursor:default;
+}
+.today{
+background:#4f46e5;
+color:white;
+font-weight:bold;
+}
+.festivalBox{
+margin-top:8px;
+font-size:14px;
+color:#1e3a8a;
+font-weight:600;
+}
+
+/* ---------------- Home Page ---------------- */
+#homePanel{
+display:block;
+height:100%;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+color:white;
+text-align:center;
+animation: gradientBG 10s ease infinite;
+}
+
+#homePanel h1{
+font-size:48px;
+margin-bottom:20px;
+text-shadow:2px 2px 10px rgba(0,0,0,0.3);
+}
+
+#homePanel p{
+font-size:22px;
+margin-bottom:30px;
+text-shadow:1px 1px 6px rgba(0,0,0,0.2);
+}
+
+#homePanel button{
+padding:14px 30px;
+font-size:18px;
+border:none;
+border-radius:10px;
+background:#22c55e;
+color:white;
+cursor:pointer;
+transition:0.3s;
+}
+#homePanel button:hover{background:#16a34a;}
+
+/* ---------------- Animated Gradient ---------------- */
+@keyframes gradientBG{
+0%{background:linear-gradient(120deg,#60a5fa,#a78bfa);}
+25%{background:linear-gradient(120deg,#facc15,#f472b6);}
+50%{background:linear-gradient(120deg,#22c55e,#4f46e5);}
+75%{background:linear-gradient(120deg,#f97316,#9333ea);}
+100%{background:linear-gradient(120deg,#60a5fa,#a78bfa);}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- ---------------- Sidebar ---------------- -->
+<div class="sidebar">
+<h2>Dashboard</h2>
+<div class="menu" onclick="openPanel('homePanel')">🏠 Home</div>
+<div class="menu" onclick="openPanel('weatherPanel')">🌦 Weather</div>
+<div class="menu" onclick="openPanel('mapPanel')">🗺 Map</div>
+<div class="menu" onclick="openPanel('timePanel')">🕒 Time</div>
+<div class="menu" onclick="openPanel('locationPanel')">🌍 Location</div>
+<div class="menu" onclick="openPanel('dayPanel')">⏳ Day Progress</div>
+</div>
+
+<!-- ---------------- Main Content ---------------- -->
+<div class="main">
+
+<!-- Home Page -->
+<div class="panel" id="homePanel">
+<h1>Welcome to Smart Weather Dashboard</h1>
+<p>Real-time weather, maps, calendar, air quality, and more.</p>
+<button onclick="openPanel('weatherPanel')">Check Weather Now</button>
+</div>
+
+<!-- Top Search Bar -->
+<div class="top">
+<input id="place" placeholder="Enter place">
+<button onclick="searchAll()">Search</button>
+</div>
+
+<!-- Weather Panel -->
+<div class="panel" id="weatherPanel">
+<h3>Weather Dashboard</h3>
+
+<div class="weatherRow"><b>Place :</b><span id="pname">-</span></div>
+<div class="weatherRow"><b>Temperature :</b><span id="temp">-</span></div>
+<div class="weatherRow"><b>Feels like :</b><span id="feel">-</span></div>
+<div class="weatherRow"><b>Humidity :</b><span id="hum">-</span></div>
+<div class="weatherRow"><b>Pressure :</b><span id="press">-</span></div>
+<div class="weatherRow"><b>Wind :</b><span id="wind">-</span></div>
+<div class="weatherRow"><b>Condition :</b><span id="condition">-</span></div>
+<div class="weatherRow"><b>Time of day :</b><span id="day">-</span></div>
+
+<div class="bigBox">
+<b>🌅 Sun</b>
+<div class="weatherRow"><b>Sunrise :</b><span id="sunrise">-</span></div>
+<div class="weatherRow"><b>Sunset :</b><span id="sunset">-</span></div>
+</div>
+
+<div class="bigBox">
+<b>🌬 Air quality</b>
+<div class="weatherRow"><b>PM2.5 :</b><span id="pm25">-</span></div>
+</div>
+
+<div class="bigBox">
+<b>📅 Next 7 days</b>
+<div id="forecast"></div>
+</div>
+
+<!-- Calendar -->
+<div class="bigBox">
+<b>🗓 Year Calendar</b>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+  <button onclick="prevMonth()" style="padding:6px 12px;font-size:16px;">◀</button>
+  <div class="calendarHeader" id="calTitle"></div>
+  <button onclick="nextMonth()" style="padding:6px 12px;font-size:16px;">▶</button>
+</div>
+
+<div class="calendarGrid" id="calendarGrid"></div>
+<div class="festivalBox" id="festivalBox">Click any date to see festivals</div>
+</div>
+
+</div>
+
+<!-- Map Panel -->
+<div class="panel" id="mapPanel">
+<h3>Map</h3>
+<iframe id="mapFrame" src="https://maps.google.com/maps?q=India&z=4&output=embed"></iframe>
+</div>
+
+<!-- Time Panel -->
+<div class="panel" id="timePanel">
+<h3>Current Time</h3>
+<div class="simpleTimeBox" id="simpleTime">--:--:--</div>
+</div>
+
+<!-- Location Panel -->
+<div class="panel" id="locationPanel">
+<h3>Location Info</h3>
+<div class="weatherRow"><b>Full place :</b><span id="locName">-</span></div>
+<div class="weatherRow"><b>Latitude :</b><span id="locLat">-</span></div>
+<div class="weatherRow"><b>Longitude :</b><span id="locLon">-</span></div>
+</div>
+
+<!-- Day Progress Panel -->
+<div class="panel" id="dayPanel">
+<h3>Day Progress</h3>
+<div class="bigText" id="dayText">--%</div>
+<div class="progressBox">
+<div class="bar"><div class="fill" id="dayFill"></div></div>
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+/* ---------------- Panels ---------------- */
+function openPanel(id){
+document.querySelectorAll(".panel").forEach(p=>p.style.display="none");
+document.getElementById(id).style.display="block";
+}
+
+/* ---------------- Time ---------------- */
+function runSimpleTime(){
+let now=new Date();
+simpleTime.innerText=now.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true});
+}
+setInterval(runSimpleTime,1000);
+runSimpleTime();
+
+/* ---------------- Day Progress ---------------- */
+function updateDayProgress(){
+let now=new Date();
+let seconds=now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds();
+let percent=(seconds/86400)*100;
+dayFill.style.width=percent.toFixed(1)+"%";
+dayText.innerText=percent.toFixed(1)+"% of today completed";
+}
+setInterval(updateDayProgress,1000);
+updateDayProgress();
+
+/* ---------------- Calendar ---------------- */
+let calDate=new Date();
+const festivals={
+"01-01":["🎉 New Year"],"01-14":["🪁 Makar Sankranti / Pongal"],"01-26":["🇮🇳 Republic Day"],
+"02-14":["💖 Valentine's Day"],"03-08":["👩 Women's Day"],"03-22":["💧 World Water Day"],
+"04-07":["🌍 World Health Day"],"04-14":["🌾 Tamil New Year / Vishu / Baisakhi"],"05-01":["👷 Labour Day"],
+"06-05":["🌱 World Environment Day"],"06-21":["🧘 International Yoga Day"],"07-01":["🧑‍⚕ Doctors Day (India)"],
+"08-15":["🇮🇳 Independence Day"],"09-05":["👩‍🏫 Teachers Day (India)"],"10-02":["🕊 Gandhi Jayanti"],
+"10-31":["🎃 Halloween"],"11-14":["👶 Children's Day (India)"],"12-25":["🎄 Christmas"]
+};
+
+function buildCalendar(){
+let year=calDate.getFullYear(),month=calDate.getMonth();
+let todayDate=new Date();
+let firstDay=new Date(year,month,1).getDay();
+let totalDays=new Date(year,month+1,0).getDate();
+let monthName=calDate.toLocaleString("en-US",{month:"long"});
+calTitle.innerText=monthName+" "+year;
+calendarGrid.innerHTML="";
+["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(h=>{let d=document.createElement("div");d.className="calDay calHead";d.innerText=h;calendarGrid.appendChild(d)});
+for(let i=0;i<firstDay;i++){calendarGrid.appendChild(document.createElement("div"));}
+for(let d=1;d<=totalDays;d++){
+let box=document.createElement("div");box.className="calDay";box.innerText=d;
+if(d===todayDate.getDate() && month===todayDate.getMonth() && year===todayDate.getFullYear()){box.classList.add("today");}
+let mm=String(month+1).padStart(2,"0"),dd=String(d).padStart(2,"0"),key=mm+"-"+dd;
+box.onclick=()=>{festivalBox.innerText=festivals[key]?d+" "+monthName+" : "+festivals[key].join(", "):d+" "+monthName+" : No listed festival";}
+calendarGrid.appendChild(box);}
+}
+function nextMonth(){calDate.setMonth(calDate.getMonth()+1);buildCalendar();}
+function prevMonth(){calDate.setMonth(calDate.getMonth()-1);buildCalendar();}
+buildCalendar();
+
+/* ---------------- Weather ---------------- */
+let lastPlace="",autoTimer=null;
+function getDayPartFromHour(h){if(h>=5&&h<12)return"Morning";if(h>=12&&h<17)return"Afternoon";if(h>=17&&h<20)return"Evening";return"Night";}
+function getCondition(code){if(code==0)return"☀ Sunny";if(code<=3)return"⛅ Cloudy";if(code<=48)return"🌫 Fog";if(code<=67)return"🌧 Rain";if(code<=77)return"❄ Snow";if(code<=82)return"🌦 Showers";return"⛈ Storm";}
+async function searchAll(){let p=place.value.trim();if(p==="")return;openPanel("weatherPanel");lastPlace=p;await loadAll(p);if(autoTimer)clearInterval(autoTimer);autoTimer=setInterval(()=>{loadAll(lastPlace);},60000);}
+function openGoogleMap(placeName){mapFrame.src="https://maps.google.com/maps?q="+encodeURIComponent(placeName)+"&z=13&output=embed";}
+async function loadAll(placeName){
+try{
+let geo=await fetch("https://nominatim.openstreetmap.org/search?format=json&q="+placeName);
+let g=await geo.json();
+if(g.length==0){alert("Place not found");return;}
+let lat=g[0].lat,lon=g[0].lon,name=g[0].display_name;
+locName.innerText=name;locLat.innerText=lat;locLon.innerText=lon;
+pname.innerText=name;openGoogleMap(placeName);
+let w=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current_weather=true&hourly=relativehumidity_2m,pressure_msl,apparent_temperature&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min&timezone=auto");
+let d=await w.json();
+temp.innerText=d.current_weather.temperature+" °C";
+wind.innerText=d.current_weather.windspeed+" km/h";
+condition.innerText=getCondition(d.current_weather.weathercode);
+let nowIndex=d.hourly.time.indexOf(d.current_weather.time);if(nowIndex<0)nowIndex=0;
+feel.innerText=d.hourly.apparent_temperature[nowIndex]+" °C";
+hum.innerText=d.hourly.relativehumidity_2m[nowIndex]+" %";
+press.innerText=d.hourly.pressure_msl[nowIndex]+" hPa";
+let placeHour=new Date(d.current_weather.time).getHours();day.innerText=getDayPartFromHour(placeHour);
+sunrise.innerText=d.daily.sunrise[0].split("T")[1];
+sunset.innerText=d.daily.sunset[0].split("T")[1];
+forecast.innerHTML="";for(let i=0;i<7;i++){let div=document.createElement("div");div.className="small";div.innerText=d.daily.time[i]+" : "+d.daily.temperature_2m_min[i]+"°C - "+d.daily.temperature_2m_max[i]+"°C";forecast.appendChild(div);}
+let air=await fetch("https://air-quality-api.open-meteo.com/v1/air-quality?latitude="+lat+"&longitude="+lon+"&hourly=pm2_5&timezone=auto");
+let a=await air.json();pm25.innerText=a.hourly.pm2_5[0]+" µg/m³";}
+catch(e){alert("Network problem. Please try again.");}
+}
+
+</script>
+
+</body>
+</html>
